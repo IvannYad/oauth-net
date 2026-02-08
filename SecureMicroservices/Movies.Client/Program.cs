@@ -1,6 +1,12 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Duende.IdentityModel;
+using Duende.IdentityModel.Client;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.Net.Http.Headers;
 using Movies.Client.ApiServices;
+using Movies.Client.HttpHandlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,14 +25,50 @@ builder.Services.AddAuthentication(options =>
     options.Authority = "https://localhost:5002";
     options.ClientId = "movies_mvc_client";
     options.ClientSecret = "secret";
-    options.ResponseType = "code";
+    options.ResponseType = "code id_token";
     
-    options.Scope.Add("openid");
-    options.Scope.Add("profile");
+    //options.Scope.Add("openid");
+    //options.Scope.Add("profile");
+    options.Scope.Add("address");
+    options.Scope.Add("email");
+    options.Scope.Add("roles");
+    options.ClaimActions.MapUniqueJsonKey("role", "role");
+    options.Scope.Add("movieApi");
 
     options.SaveTokens = true;
     options.GetClaimsFromUserInfoEndpoint = true;
+
+    options.TokenValidationParameters = new TokenValidationParameters()
+    {
+        NameClaimType = JwtClaimTypes.GivenName,
+        RoleClaimType = JwtClaimTypes.Role,
+    };
 });
+
+builder.Services.AddTransient<AuthenticationDelegatingHandler>();
+builder.Services.AddHttpClient("MovieAPIClient", (client) =>
+{
+    client.BaseAddress = new Uri("https://localhost:5010/");
+    client.DefaultRequestHeaders.Clear();
+    client.DefaultRequestHeaders.Add(HeaderNames.Accept, "application/json");
+}).AddHttpMessageHandler<AuthenticationDelegatingHandler>();
+
+builder.Services.AddHttpClient("IDPClient", (client) =>
+{
+    client.BaseAddress = new Uri("https://localhost:5002/");
+    client.DefaultRequestHeaders.Clear();
+    client.DefaultRequestHeaders.Add(HeaderNames.Accept, "application/json");
+});
+
+builder.Services.AddHttpContextAccessor();
+
+//builder.Services.AddSingleton(new ClientCredentialsTokenRequest()
+//{
+//    Address = "https://localhost:5002/connect/token",
+//    ClientId = "movieClient",
+//    ClientSecret = "secret",
+//    Scope = "movieApi"
+//});
 
 var app = builder.Build();
 

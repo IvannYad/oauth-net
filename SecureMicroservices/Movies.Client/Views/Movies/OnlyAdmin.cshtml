@@ -1,0 +1,25 @@
+﻿@model UserInfo
+
+@{
+    ViewData["Title"] = "OnlyAdmin";
+}
+
+<h1>Only Admin</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Claim Type</th>
+            <th>Claim Value</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.UserInfoDictionary)
+        {
+            <tr>
+                <td>@Html.DisplayFor(mdItem => item.Key)</td>
+                <td>@Html.DisplayFor(mdItem => item.Value)</td>
+            </tr>
+        }
+    </tbody>
+</table>

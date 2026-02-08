@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Movies.Client.ApiServices;
 using Movies.Client.Models;
@@ -18,7 +21,7 @@ namespace Movies.Client.Controllers
         // GET: Movies
         public async Task<IActionResult> Index()
         {
-            return View(await _movieApiService.GetMovies());
+            return View(await _movieApiService.GetMoviesAsync());
         }
 
         // GET: Movies/Details/5
@@ -29,7 +32,7 @@ namespace Movies.Client.Controllers
                 return NotFound();
             }
 
-            var movie = await _movieApiService.GetMovie(id.Value);
+            var movie = await _movieApiService.GetMovieAsync(id.Value);
             if (movie == null)
             {
                 return NotFound();
@@ -53,7 +56,7 @@ namespace Movies.Client.Controllers
         {
             if (ModelState.IsValid)
             {
-                await _movieApiService.CreateMovie(movie);
+                await _movieApiService.CreateMovieAsync(movie);
                 return RedirectToAction(nameof(Index));
             }
             
@@ -68,7 +71,7 @@ namespace Movies.Client.Controllers
                 return NotFound();
             }
 
-            var movie = await _movieApiService.GetMovie(id.Value);
+            var movie = await _movieApiService.GetMovieAsync(id.Value);
             if (movie == null)
             {
                 return NotFound();
@@ -93,7 +96,7 @@ namespace Movies.Client.Controllers
             {
                 try
                 {
-                    await _movieApiService.UpdateMovie(movie);
+                    await _movieApiService.UpdateMovieAsync(movie);
                 }
                 catch (Exception)
                 {
@@ -121,7 +124,7 @@ namespace Movies.Client.Controllers
                 return NotFound();
             }
 
-            var movie = await _movieApiService.GetMovie(id.Value);
+            var movie = await _movieApiService.GetMovieAsync(id.Value);
             if (movie == null)
             {
                 return NotFound();
@@ -135,18 +138,32 @@ namespace Movies.Client.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var movie = await _movieApiService.GetMovie(id);
+            var movie = await _movieApiService.GetMovieAsync(id);
             if (movie != null)
             {
-                await _movieApiService.DeleteMovie(id);
+                await _movieApiService.DeleteMovieAsync(id);
             }
 
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet, ActionName("Logout")]
+        public async Task Logogut()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme);
+        }
+
+        [Authorize(Roles = "admin")]
+        public async Task<IActionResult> OnlyAdmin()
+        {
+            var userInfo = await _movieApiService.GetUserInfoAsync();
+            return View(userInfo);
+        } 
+
         private async Task<bool> MovieExists(int id)
         {
-            Movie? movie = await _movieApiService.GetMovie(id);
+            Movie? movie = await _movieApiService.GetMovieAsync(id);
             return movie is not null;
         }
     }

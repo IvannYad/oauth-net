@@ -4,10 +4,11 @@ namespace Movies.Client.ApiServices
 {
     public interface IMovieApiService
     {
-        Task<IEnumerable<Movie>> GetMovies();
-        Task<Movie> GetMovie(int id);
-        Task<Movie> CreateMovie(Movie movie);
-        Task<Movie> UpdateMovie(Movie movie);
-        Task DeleteMovie(int id);
+        Task<IEnumerable<Movie>> GetMoviesAsync();
+        Task<Movie?> GetMovieAsync(int id);
+        Task<Movie?> CreateMovieAsync(Movie movie);
+        Task<Movie?> UpdateMovieAsync(Movie movie);
+        Task DeleteMovieAsync(int id);
+        Task<UserInfo> GetUserInfoAsync();
     }
 }

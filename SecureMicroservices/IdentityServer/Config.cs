@@ -10,20 +10,21 @@ namespace IdentityServer
     {
         public static IEnumerable<Client> Clients =>
             [
-                new Client()
-                {
-                    ClientId = "movieClient",
-                    AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets = {
-                        new Secret("secret".Sha256())
-                    },
-                    AllowedScopes = { "movieApi" }
-                },
+                //new Client()
+                //{
+                //    ClientId = "movieClient",
+                //    AllowedGrantTypes = GrantTypes.ClientCredentials,
+                //    ClientSecrets = {
+                //        new Secret("secret".Sha256())
+                //    },
+                //    AllowedScopes = { "movieApi" }
+                //},
                 new Client()
                 {
                     ClientId = "movies_mvc_client",
                     ClientName = "Movies MVC Web App",
-                    AllowedGrantTypes = GrantTypes.Code,
+                    AllowedGrantTypes = GrantTypes.Hybrid,
+                    RequirePkce = false,
                     AllowRememberConsent = false,
                     RedirectUris = [
                         "https://localhost:5003/signin-oidc"
@@ -38,6 +39,10 @@ namespace IdentityServer
                     { 
                         IdentityServerConstants.StandardScopes.OpenId,
                         IdentityServerConstants.StandardScopes.Profile,
+                        IdentityServerConstants.StandardScopes.Address,
+                        IdentityServerConstants.StandardScopes.Email,
+                        "roles",
+                        "movieApi"
                     }
                 }
             ];
@@ -55,7 +60,10 @@ namespace IdentityServer
         public static IEnumerable<IdentityResource> IdentityResources =>
             [
                 new IdentityResources.OpenId(),
-                new IdentityResources.Profile()
+                new IdentityResources.Profile(),
+                new IdentityResources.Address(),
+                new IdentityResources.Email(),
+                new IdentityResource("roles", "Your role(s)", new List<string>(){ "role" })
             ];
 
         public static List<TestUser> TestUsers =>
